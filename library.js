@@ -47,3 +47,11 @@ export function nextId(queue, current, direction, repeat, automatic = false) {
   if (automatic && next >= queue.length && repeat === 'off') return null;
   return queue[(next + queue.length) % queue.length];
 }
+
+// Only the full library follows imports. A filtered selection is a snapshot.
+export function extendQueue(playlist, queue, added, followLibrary) {
+  if (!followLibrary || !added.length) return { playlist, queue };
+  const known = new Set(playlist);
+  const fresh = [...new Set(added)].filter(id => !known.has(id));
+  return { playlist: [...playlist, ...fresh], queue: [...queue, ...fresh] };
+}
