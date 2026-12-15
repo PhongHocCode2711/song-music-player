@@ -2,7 +2,7 @@
 
 A Vietnamese music library with six instrumental tracks and playback for files from your device. The built-in music was synthesized from [the included Python score](tools/compose.py).
 
-[Mobile preview](mobile.webp) · [Queue logic](library.js) · [Tests](tests/library.test.js)
+[Listen in your browser](https://phonghoccode2711.github.io/song-music-player/) · [Mobile preview](mobile.webp) · [Queue logic](library.js) · [Tests](tests/library.test.js)
 
 ![Sóng with the sunset artwork for Chiều bên biển and six tracks](preview.webp)
 
