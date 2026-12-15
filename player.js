@@ -1,4 +1,4 @@
-import { clock, nextId, originals, searchTracks, sequence } from './library.js';
+import { clock, extendQueue, nextId, originals, searchTracks, sequence } from './library.js';
 import { fileId, localTrack, readDuration, readFiles, removeFile, saveFile } from './storage.js';
 import { icon, insertIcons } from './icons.js';
 
@@ -11,6 +11,7 @@ const tracks = [...originals];
 let current = tracks[0];
 let playlist = tracks.map(t => t.id);
 let queue = [...playlist];
+let followLibrary = true;
 let shuffled = false;
 let repeat = 'off';
 let filter = 'all';
@@ -100,6 +101,7 @@ function render() {
     row.querySelector('.genre').textContent = track.genre;
     row.querySelector('.time').textContent = clock(track.duration);
     row.querySelector('.select').onclick = () => {
+      followLibrary = filter === 'all' && !$('#search').value.trim();
       playlist = list.map(t => t.id);
       queue = sequence(playlist, track.id, shuffled);
       if (track === current) togglePlay();
@@ -245,26 +247,37 @@ document.addEventListener('keydown', event => {
   }
 });
 
+function appendTracks(batch) {
+  if (!batch.length) return;
+  tracks.push(...batch);
+  const ids = batch.map(track => track.id);
+  ({ playlist, queue } = extendQueue(playlist, queue, ids, followLibrary));
+}
+
 $('#add').onclick = () => $('#files').click();
 $('#files').onchange = async event => {
   const files = Array.from(event.target.files);
   event.target.value = '';
   $('#add').disabled = true;
-  let added = 0, failed = 0, temporary = 0, duplicate = 0;
+  const batch = [];
+  const knownIds = new Set(tracks.map(track => track.id));
+  let failed = 0, temporary = 0, duplicate = 0;
   for (const file of files) {
     const id = fileId(file);
-    if (tracks.some(track => track.id === id)) { duplicate++; continue; }
+    if (knownIds.has(id)) { duplicate++; continue; }
     try {
       const duration = await readDuration(file);
       const entry = { id, file, duration };
       const track = localTrack(entry);
       try { await saveFile(entry); }
       catch { track.temporary = true; temporary++; }
-      tracks.push(track);
-      added++;
+      batch.push(track);
+      knownIds.add(id);
     } catch { failed++; }
   }
   $('#add').disabled = false;
+  const added = batch.length;
+  appendTracks(batch);
   if (added || duplicate) {
     filter = 'local';
     $('#search').value = '';
@@ -287,6 +300,7 @@ dialog.onclose = async () => {
   playlist = playlist.filter(id => id !== track.id);
   queue = queue.filter(id => id !== track.id);
   if (!queue.length) {
+    followLibrary = true;
     playlist = tracks.map(t => t.id);
     queue = sequence(playlist, playlist[0], shuffled);
   }
@@ -304,12 +318,17 @@ async function init() {
   updateVolume();
   try {
     const entries = await readFiles();
+    const restored = [];
     for (const entry of entries) {
-      if (entry.file instanceof File && fileId(entry.file) === entry.id && Number.isFinite(entry.duration)) {
-        tracks.push(localTrack(entry));
+      if (entry.file instanceof File && fileId(entry.file) === entry.id &&
+          Number.isFinite(entry.duration) && entry.duration > 0) {
+        restored.push(localTrack(entry));
       }
     }
-    if (entries.length) render();
+    if (restored.length) {
+      appendTracks(restored);
+      render();
+    }
   } catch {
     $('#hint').textContent = 'Bộ nhớ trình duyệt không khả dụng. Nhạc thêm vào chỉ phát trong lần mở này.';
   }

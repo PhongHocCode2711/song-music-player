@@ -23,7 +23,7 @@ When focus is outside the controls, Space toggles playback and the left and righ
 | [storage.js](storage.js) | Metadata validation, IndexedDB transactions and object URLs for local audio |
 | [tools/compose.py](tools/compose.py) | Reproducible synthesis of keys, bass and percussion plus stereo mixing and MP3 encoding |
 
-Selecting a track captures the current filtered list. Searching later leaves playback alone. Automatic transitions obey repeat mode, while manual skipping always moves through the queue.
+The full-library queue includes new imports and tracks restored from IndexedDB. Selecting a song from a search result, favorites or local files keeps that selection as the active queue. Changing the view or importing another track leaves that selection intact. Automatic transitions obey repeat mode, while manual skipping always moves through the queue.
 
 Added audio stays in the current browser. It is never sent to a server. Clearing site data also clears the saved copies. If IndexedDB is unavailable or full, newly imported tracks work for the current page session only. Format support depends on the browser.
 
@@ -40,6 +40,17 @@ The player uses native JavaScript modules with no build step. The tests run with
 ```sh
 node --test
 ```
+
+## Verify the playback queue
+
+The Vietnamese QA reports compare [restoring local music](docs/qa/Song-A-Hang-doi.md) and [keeping filtered playlists](docs/qa/Song-B-Bo-loc.md) before and after the fix. To rerun the four scenarios in Chrome, keep the local server running. In a second terminal, install the optional browser test dependency and run the check.
+
+```sh
+npm install --no-save --package-lock=false playwright
+node tools/check-queue.cjs
+```
+
+The script uses a fresh browser context for each scenario at two viewport widths. It imports the bundled `boat.mp3` and `mist.mp3` directly. These are the same recordings labeled `Ban-thu.mp3` and `Ban-thu-2.mp3` in the reports. No personal music or account is required.
 
 ## Regenerate the music
 

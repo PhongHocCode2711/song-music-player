@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clock, originals, searchTracks, sequence, nextId } from '../library.js';
+import { clock, extendQueue, originals, searchTracks, sequence, nextId } from '../library.js';
 
 test('search folds Vietnamese diacritics and can narrow favorites by genre', () => {
   const saved = new Set(['coast', 'moon']);
@@ -37,4 +37,23 @@ test('empty and single track queues are well defined', () => {
   assert.equal(nextId([], 'a', 1, 'all'), null);
   assert.equal(nextId(['a'], 'a', 1, 'off', true), null);
   assert.equal(nextId(['a'], 'a', 1, 'all', true), 'a');
+});
+
+test('restored tracks participate in previous, next and automatic playback', () => {
+  const ids = originals.map(track => track.id);
+  const { queue } = extendQueue(ids, ids, ['local-song'], true);
+  assert.equal(nextId(queue, ids[0], -1, 'off'), 'local-song');
+  assert.equal(nextId(queue, ids.at(-1), 1, 'off', true), 'local-song');
+  assert.equal(nextId(queue, 'local-song', 1, 'all', true), ids[0]);
+});
+
+test('imports preserve shuffled history and stay out of filtered snapshots', () => {
+  const playlist = ['a', 'b', 'c'];
+  const queue = ['b', 'c', 'a'];
+  const full = extendQueue(playlist, queue, ['a', 'd', 'd'], true);
+  assert.deepEqual(full.queue, ['b', 'c', 'a', 'd']);
+  assert.deepEqual(full.playlist, ['a', 'b', 'c', 'd']);
+  const filtered = extendQueue(playlist, queue, ['d'], false);
+  assert.deepEqual(filtered.queue, ['b', 'c', 'a']);
+  assert.deepEqual(filtered.playlist, ['a', 'b', 'c']);
 });
