@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101019">
+  <meta name="description" content="Nghe sáu bản nhạc không lời của Sóng, lưu bài yêu thích hoặc phát nhạc từ máy ngay trong trình duyệt.">
+  <title>Sóng — Thư viện nhạc</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="assets/fonts/manrope.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="player.js"></script>
+</head>
+<body>
+  <header>
+    <div class="shell bar">
+      <a class="logo" href="./" aria-label="Sóng, trang chủ"><img src="assets/mark.svg" alt="" width="40" height="40">Sóng</a>
+      <label class="search-box"><span data-icon="search"></span><input id="search" type="search" aria-label="Tìm nhạc" placeholder="Tìm bài hát, thể loại…" autocomplete="off"></label>
+      <button type="button" id="add" title="Lưu bản sao trong trình duyệt này"><span data-icon="plus"></span>Thêm nhạc</button>
+      <input id="files" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple hidden>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="library" aria-labelledby="library-title">
+      <div class="heading">
+        <h1 id="library-title">Thư viện</h1>
+        <span id="count" role="status"></span>
+      </div>
+      <div class="tabs" role="group" aria-label="Lọc thư viện">
+        <button data-filter="all" aria-pressed="true">Tất cả</button>
+        <button data-filter="favorites" aria-pressed="false"><span data-icon="heart"></span>Yêu thích</button>
+        <button data-filter="local" aria-pressed="false"><span data-icon="folder"></span>Từ máy</button>
+      </div>
+      <div class="columns track-grid" aria-hidden="true">
+        <span class="number">#</span><span>Bài hát</span><span class="genre">Thể loại</span><span class="time" data-icon="clock"></span>
+      </div>
+      <ol id="tracks" aria-label="Danh sách bài hát"></ol>
+      <div id="empty" hidden>
+        <p id="empty-label"></p>
+        <button id="reset">Xem tất cả</button>
+      </div>
+      <p class="hint" id="hint"><span data-icon="lock"></span>Nhạc bạn thêm chỉ được lưu trong trình duyệt này.</p>
+    </section>
+    <section id="player" aria-label="Trình phát nhạc">
+      <div class="player-label"><span class="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="state">Đang chọn</span></div>
+      <div id="art">
+        <img id="cover" alt="" src="assets/coast.webp" width="508" height="508" fetchpriority="high">
+        <div class="local-art" hidden data-icon="music"></div>
+      </div>
+      <div id="info">
+        <div aria-live="polite"><h2 id="title"></h2><p id="artist"></p></div>
+        <button class="icon heart" id="favorite" data-icon="heart" aria-label="Yêu thích bài hiện tại" aria-pressed="false"></button>
+      </div>
+      <div class="timeline">
+        <input type="range" id="seek" min="0" value="0" step="0.1" max="100" aria-label="Tua bài hát">
+        <div class="duration"><span id="elapsed">0:00</span><span id="duration"></span></div>
+      </div>
+      <div class="controls">
+        <button class="icon mode" id="shuffle" data-icon="shuffle" aria-label="Phát ngẫu nhiên" aria-pressed="false" title="Phát ngẫu nhiên"></button>
+        <button class="icon" id="previous" data-icon="previous" aria-label="Bài trước" title="Bài trước"></button>
+        <button class="icon" id="play" data-icon="play" aria-label="Phát" title="Phát"></button>
+        <button class="icon" id="next" data-icon="next" aria-label="Bài sau" title="Bài sau"></button>
+        <button class="icon mode" id="repeat" data-icon="repeat" aria-label="Tắt lặp lại" title="Tắt lặp lại"></button>
+      </div>
+      <div class="volume">
+        <button class="icon" id="mute" data-icon="speaker" aria-label="Tắt tiếng" title="Tắt tiếng"></button>
+        <input type="range" id="volume" min="0" max="1" value="0.75" step="0.01" aria-label="Âm lượng">
+        <span id="percent"></span>
+      </div>
+      <audio id="audio" preload="metadata"></audio>
+    </section>
+    <noscript>Hãy bật JavaScript để phát nhạc.</noscript>
+  </main>
+  <template id="track-template">
+    <li class="track track-grid">
+      <button class="select">
+        <span class="number"></span>
+        <span class="description">
+          <img alt="" width="54" height="54">
+          <span class="local-art" data-icon="music" hidden></span>
+          <span class="labels"><strong></strong><span class="by"></span></span>
+        </span>
+        <span class="genre"></span>
+        <span class="time"></span>
+      </button>
+      <button class="icon heart" data-icon="heart"></button>
+      <button class="icon remove" data-icon="delete" hidden></button>
+    </li>
+  </template>
+  <div class="toast" role="status" hidden></div>
+  <dialog aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Gỡ bản nhạc?</h2>
+    <p id="file-name"></p><p>Tệp gốc trên máy vẫn được giữ nguyên.</p>
+    <form method="dialog"><button value="cancel" autofocus>Hủy</button><button value="remove">Gỡ bản sao</button></form>
+  </dialog>
+</body>
+</html>
