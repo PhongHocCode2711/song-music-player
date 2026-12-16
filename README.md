@@ -11,7 +11,7 @@ A Vietnamese music library with six instrumental tracks and playback for files f
 - Play **Chiều bên biển**, then try seeking, shuffle and the three repeat modes.
 - Search `mua sai gon` to find **Mưa Sài Gòn** without accent marks. Save a track with the heart icon and open **Yêu thích**.
 - Choose **Thêm nhạc** to import audio, then open **Từ máy**. Reload the page and play the saved copy. Removing it leaves the original file intact.
-- The player remembers the mute setting after a reload.
+- The player stays muted after a reload. Click the speaker icon (**Bật tiếng**) to restore your previous volume.
 
 When focus is outside the controls, Space toggles playback and the left and right arrow keys change tracks.
 
