@@ -23,6 +23,7 @@ try { prefs = JSON.parse(localStorage.getItem(storageKey)); }
 catch { prefs = {}; }
 const favorites = new Set(Array.isArray(prefs?.favorites) ? prefs.favorites : []);
 audio.volume = Number.isFinite(prefs?.volume) ? Math.min(1, Math.max(0, prefs.volume)) : 0.75;
+audio.muted = prefs?.muted === true;
 insertIcons(document);
 insertIcons($('#track-template').content);
 
@@ -35,7 +36,11 @@ function message(text) {
 
 function savePrefs() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ favorites: [...favorites], volume: audio.volume }));
+    localStorage.setItem(storageKey, JSON.stringify({
+      favorites: [...favorites],
+      volume: audio.volume,
+      muted: audio.muted
+    }));
   } catch {
     message('Tùy chọn chỉ được giữ trong lần mở này.');
   }
@@ -210,8 +215,8 @@ $('#mute').onclick = () => {
   if (audio.volume === 0) {
     audio.volume = 0.75;
     audio.muted = false;
-    savePrefs();
   } else audio.muted = !audio.muted;
+  savePrefs();
 };
 volume.oninput = () => {
   audio.muted = false;
